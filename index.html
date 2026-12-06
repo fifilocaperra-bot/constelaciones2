@@ -1,0 +1,729 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Constelaciones m&aacute;s lindas del principio del a&ntilde;o 2027</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            background: radial-gradient(ellipse at center, #0e172a 0%, #03050a 100%);
+            color: #f1f5f9;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+            position: relative;
+            user-select: none;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        canvas:active {
+            cursor: grabbing;
+        }
+
+        .portada {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(13, 21, 38, 0.78) 0%, rgba(3, 5, 10, 0.94) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+            z-index: 999;
+        }
+
+        .portada-tag {
+            font-size: 12px;
+            letter-spacing: 3.5px;
+            text-transform: uppercase;
+            color: #7dd3fc;
+            margin-bottom: 16px;
+        }
+
+        .portada-titulo {
+            font-size: 30px;
+            font-weight: 600;
+            line-height: 1.25;
+            max-width: 560px;
+            color: #f8fafc;
+            text-shadow: 0 0 25px rgba(125, 211, 252, 0.35);
+            margin-bottom: 16px;
+        }
+
+        .portada-sub {
+            font-size: 15px;
+            color: #94a3b8;
+            max-width: 400px;
+            line-height: 1.5;
+            margin-bottom: 32px;
+        }
+
+        .btn-comenzar {
+            background: rgba(56, 189, 248, 0.25);
+            border: 1px solid #38bdf8;
+            color: #f0f9ff;
+            padding: 14px 34px;
+            border-radius: 30px;
+            font-size: 16px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.35);
+        }
+
+        .btn-comenzar:hover {
+            background: rgba(56, 189, 248, 0.42);
+        }
+
+        .top-bar {
+            position: fixed;
+            top: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .progreso-texto {
+            font-size: 11px;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #94a3b8;
+        }
+
+        .puntos-progreso {
+            display: flex;
+            gap: 7px;
+        }
+
+        .punto {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(148, 163, 184, 0.3);
+        }
+
+        .punto.activo {
+            background: #38bdf8;
+            box-shadow: 0 0 10px #38bdf8;
+        }
+
+        .punto.especial.activo {
+            background: #f472b6;
+            box-shadow: 0 0 12px #f472b6;
+        }
+
+        .info-card {
+            position: fixed;
+            bottom: 26px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            max-width: 460px;
+            background: rgba(10, 15, 28, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 18px;
+            padding: 20px 24px;
+            z-index: 20;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+            display: none;
+        }
+
+        .info-card.modo-gabriela {
+            border-color: rgba(244, 114, 182, 0.7);
+            box-shadow: 0 20px 55px rgba(244, 114, 182, 0.28);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .constelacion-nombre {
+            font-size: 20px;
+            font-weight: 600;
+            color: #f8fafc;
+        }
+
+        .constelacion-tag {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 3px 10px;
+            border-radius: 10px;
+            background: rgba(56, 189, 248, 0.15);
+            color: #7dd3fc;
+        }
+
+        .modo-gabriela .constelacion-tag {
+            background: rgba(244, 114, 182, 0.22);
+            color: #f9a8d4;
+        }
+
+        .constelacion-desc {
+            font-size: 14.5px;
+            line-height: 1.55;
+            color: #cbd5e1;
+            margin-bottom: 16px;
+        }
+
+        .modo-gabriela .constelacion-desc {
+            font-size: 16.5px;
+            color: #fce7f3;
+            font-weight: 500;
+        }
+
+        .controles-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-nav {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-nav:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
+
+        .btn-siguiente {
+            background: rgba(56, 189, 248, 0.22);
+            border-color: rgba(56, 189, 248, 0.55);
+            color: #f0f9ff;
+        }
+
+        .modo-gabriela .btn-siguiente {
+            background: rgba(244, 114, 182, 0.25);
+            border-color: rgba(244, 114, 182, 0.65);
+            color: #fdf2f8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="portada" id="portada">
+        <div class="portada-tag">Observatorio Celeste &middot; 2027</div>
+        <h1 class="portada-titulo">Constelaciones m&aacute;s lindas del principio del a&ntilde;o 2027</h1>
+        <p class="portada-sub">Un peque&ntilde;o recorrido por el cielo nocturno de inicio de a&ntilde;o... con una sorpresa al final.</p>
+        <button type="button" class="btn-comenzar" onclick="iniciar()">Explorar el cielo</button>
+    </div>
+
+    <div class="top-bar" id="top-bar">
+        <div class="progreso-texto" id="progreso-texto">1 / 5 &middot; Arrastra para girar</div>
+        <div class="puntos-progreso" id="puntos-progreso"></div>
+    </div>
+
+    <canvas id="universo"></canvas>
+
+    <div class="info-card" id="info-card">
+        <div class="card-header">
+            <div class="constelacion-nombre" id="c-nombre">Capricornus</div>
+            <div class="constelacion-tag" id="c-tag">13 de Enero</div>
+        </div>
+        <div class="constelacion-desc" id="c-desc"></div>
+        <div class="controles-nav">
+            <button type="button" class="btn-nav" id="btn-anterior" onclick="anterior()">Anterior</button>
+            <button type="button" class="btn-nav btn-siguiente" id="btn-siguiente" onclick="siguiente()">Siguiente</button>
+        </div>
+    </div>
+
+    <script>
+        var canvas = document.getElementById('universo');
+        var ctx = canvas.getContext('2d');
+        var width = window.innerWidth;
+        var height = window.innerHeight;
+        var RADIO_ESFERA = 350;
+
+        var rotY = 0.0;
+        var rotX = 0.12;
+        var targetRotY = 0.0;
+        var targetRotX = 0.12;
+        var zoom = 1.0;
+        var iniciada = false;
+        var indiceActual = 0;
+
+        var constelaciones = [
+            {
+                nombre: 'Capricornus',
+                nombreCanvas: 'CAPRICORNUS',
+                tag: '13 de Enero',
+                especial: false,
+                centro: { lon: 0, lat: 0.1 },
+                desc: 'Protagonista de enero. Su estrella principal, Deneb Algedi, brilla a 39 a&ntilde;os luz y marca el v&eacute;rtice de su caracter&iacute;stica silueta triangular en el cielo.',
+                estrellas: [
+                    { lon: -0.32, lat: 0.22, mag: 3.6 },
+                    { lon: -0.14, lat: 0.12, mag: 3.1 },
+                    { lon: 0.05, lat: -0.04, mag: 3.7 },
+                    { lon: 0.28, lat: 0.18, mag: 4.2 },
+                    { lon: 0.02, lat: 0.26, mag: 2.8 }
+                ],
+                lineas: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]]
+            },
+            {
+                nombre: 'Ori&oacute;n',
+                nombreCanvas: 'ORION',
+                tag: 'Noches de Enero',
+                especial: false,
+                centro: { lon: 1.25, lat: 0.05 },
+                desc: 'La figura m&aacute;s imponente del cielo de principio de a&ntilde;o. Sus tres estrellas alineadas forman el Cintur&oacute;n de Ori&oacute;n, flanqueado por las gigantes Rigel y Betelgeuse.',
+                estrellas: [
+                    { lon: 1.12, lat: 0.32, mag: 4.2 },
+                    { lon: 1.38, lat: 0.28, mag: 3.5 },
+                    { lon: 1.20, lat: 0.05, mag: 3.0 },
+                    { lon: 1.25, lat: 0.03, mag: 3.0 },
+                    { lon: 1.30, lat: 0.01, mag: 3.0 },
+                    { lon: 1.14, lat: -0.25, mag: 3.4 },
+                    { lon: 1.37, lat: -0.27, mag: 4.3 }
+                ],
+                lineas: [[0, 1], [0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6], [5, 6]]
+            },
+            {
+                nombre: 'Casiopea',
+                nombreCanvas: 'CASIOPEA',
+                tag: 'Cielo Boreal',
+                especial: false,
+                centro: { lon: 2.5, lat: 0.25 },
+                desc: 'Inconfundible por su forma de "W" luminosa. Sus cinco estrellas principales brillan con fuerza durante todo enero y sirven de br&uacute;jula natural.',
+                estrellas: [
+                    { lon: 2.26, lat: 0.36, mag: 3.4 },
+                    { lon: 2.38, lat: 0.17, mag: 3.6 },
+                    { lon: 2.50, lat: 0.31, mag: 3.5 },
+                    { lon: 2.63, lat: 0.15, mag: 3.3 },
+                    { lon: 2.75, lat: 0.35, mag: 3.2 }
+                ],
+                lineas: [[0, 1], [1, 2], [2, 3], [3, 4]]
+            },
+            {
+                nombre: 'Lyra',
+                nombreCanvas: 'LYRA',
+                tag: 'Estrella Vega',
+                especial: false,
+                centro: { lon: -2.5, lat: 0.2 },
+                desc: 'Compacta y elegante, coronada por Vega: una estrella blanco-azulada tan brillante que los astr&oacute;nomos la usan como referencia para medir el brillo de las dem&aacute;s.',
+                estrellas: [
+                    { lon: -2.58, lat: 0.38, mag: 4.5 },
+                    { lon: -2.45, lat: 0.31, mag: 3.0 },
+                    { lon: -2.55, lat: 0.22, mag: 3.0 },
+                    { lon: -2.40, lat: 0.10, mag: 3.2 },
+                    { lon: -2.52, lat: 0.06, mag: 3.2 }
+                ],
+                lineas: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 4], [3, 4]]
+            },
+            {
+                nombre: 'Gabriela',
+                nombreCanvas: 'GABRIELA',
+                tag: '2027',
+                especial: true,
+                centro: { lon: -1.25, lat: 0.02 },
+                desc: 'la constelacion mas bonita de todas',
+                estrellas: [
+                    { lon: -1.25, lat: 0.16, mag: 3.8 },
+                    { lon: -1.39, lat: 0.29, mag: 3.7 },
+                    { lon: -1.54, lat: 0.20, mag: 3.6 },
+                    { lon: -1.55, lat: 0.02, mag: 3.5 },
+                    { lon: -1.42, lat: -0.16, mag: 3.6 },
+                    { lon: -1.25, lat: -0.34, mag: 4.3 },
+                    { lon: -1.08, lat: -0.16, mag: 3.6 },
+                    { lon: -0.95, lat: 0.02, mag: 3.5 },
+                    { lon: -0.96, lat: 0.20, mag: 3.6 },
+                    { lon: -1.11, lat: 0.29, mag: 3.7 },
+
+                    { lon: -1.19, lat: 0.08, mag: 3.3 },
+                    { lon: -1.28, lat: 0.10, mag: 3.2 },
+                    { lon: -1.34, lat: 0.01, mag: 3.3 },
+                    { lon: -1.28, lat: -0.09, mag: 3.2 },
+                    { lon: -1.18, lat: -0.08, mag: 3.3 },
+                    { lon: -1.18, lat: 0.00, mag: 3.4 },
+                    { lon: -1.25, lat: 0.00, mag: 3.5 }
+                ],
+                lineas: [
+                    [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 0],
+                    [10, 11], [11, 12], [12, 13], [13, 14], [14, 15], [15, 16]
+                ]
+            }
+        ];
+
+        var puntosProgreso = document.getElementById('puntos-progreso');
+        for (var i = 0; i < constelaciones.length; i++) {
+            for (var j = 0; j < constelaciones[i].estrellas.length; j++) {
+                constelaciones[i].estrellas[j].fase = Math.random() * Math.PI * 2;
+                constelaciones[i].estrellas[j].velParpadeo = 0.03 + Math.random() * 0.04;
+            }
+            var dot = document.createElement('div');
+            dot.className = 'punto' + (constelaciones[i].especial ? ' especial' : '') + (i === 0 ? ' activo' : '');
+            puntosProgreso.appendChild(dot);
+        }
+
+        function irAConstelacion(idx) {
+            if (idx < 0 || idx >= constelaciones.length) return;
+            indiceActual = idx;
+            var c = constelaciones[idx];
+
+            targetRotY = -c.centro.lon;
+            targetRotX = c.centro.lat;
+
+            document.getElementById('c-nombre').innerHTML = c.nombre;
+            document.getElementById('c-tag').innerHTML = c.tag;
+            document.getElementById('c-desc').innerHTML = c.desc;
+            document.getElementById('progreso-texto').innerHTML = (idx + 1) + ' / ' + constelaciones.length + ' &middot; Arrastra para girar';
+
+            var infoCard = document.getElementById('info-card');
+            var btnSiguiente = document.getElementById('btn-siguiente');
+            if (c.especial) {
+                infoCard.className = 'info-card modo-gabriela';
+                btnSiguiente.innerHTML = 'Volver al inicio';
+            } else {
+                infoCard.className = 'info-card';
+                btnSiguiente.innerHTML = (idx === constelaciones.length - 2) ? 'Siguiente &#10022;' : 'Siguiente';
+            }
+            infoCard.style.display = 'block';
+
+            document.getElementById('btn-anterior').disabled = (idx === 0);
+
+            var puntos = document.querySelectorAll('.punto');
+            for (var k = 0; k < puntos.length; k++) {
+                puntos[k].className = 'punto' + (constelaciones[k].especial ? ' especial' : '') + (k === idx ? ' activo' : '');
+            }
+        }
+
+        function iniciar() {
+            iniciada = true;
+            document.getElementById('portada').style.display = 'none';
+            document.getElementById('top-bar').style.display = 'flex';
+            irAConstelacion(0);
+        }
+
+        function anterior() {
+            if (indiceActual > 0) irAConstelacion(indiceActual - 1);
+        }
+
+        function siguiente() {
+            if (indiceActual < constelaciones.length - 1) {
+                irAConstelacion(indiceActual + 1);
+            } else {
+                irAConstelacion(0);
+            }
+        }
+
+        var estrellasFondo = [];
+        for (var f = 0; f < 380; f++) {
+            estrellasFondo.push({
+                lon: (Math.random() - 0.5) * Math.PI * 2,
+                lat: Math.acos(2 * Math.random() - 1) - Math.PI / 2,
+                r: Math.random() * 1.6 + 0.35,
+                fase: Math.random() * Math.PI * 2,
+                vel: 0.02 + Math.random() * 0.045,
+                esCalida: Math.random() > 0.82
+            });
+        }
+
+        var meteoritos = [];
+        function crearMeteorito() {
+            var desdeIzquierda = Math.random() > 0.35;
+            var x = desdeIzquierda ? Math.random() * width * 0.7 : width * (0.3 + Math.random() * 0.7);
+            var y = Math.random() * height * 0.45;
+            var angulo = desdeIzquierda ? (Math.PI / 5 + Math.random() * 0.25) : (Math.PI - Math.PI / 5 - Math.random() * 0.25);
+            var velocidad = 9 + Math.random() * 7;
+
+            meteoritos.push({
+                x: x,
+                y: y,
+                vx: Math.cos(angulo) * velocidad,
+                vy: Math.sin(angulo) * velocidad,
+                largo: 70 + Math.random() * 80,
+                vida: 1.0,
+                decay: 0.018 + Math.random() * 0.012
+            });
+        }
+
+        setInterval(function() {
+            if (meteoritos.length < 3 && Math.random() > 0.25) {
+                crearMeteorito();
+            }
+        }, 2200);
+
+        function proyectar(lon, lat) {
+            var x = RADIO_ESFERA * Math.cos(lat) * Math.sin(lon);
+            var y = -RADIO_ESFERA * Math.sin(lat);
+            var z = RADIO_ESFERA * Math.cos(lat) * Math.cos(lon);
+
+            var cosY = Math.cos(rotY);
+            var sinY = Math.sin(rotY);
+            var x1 = x * cosY + z * sinY;
+            var z1 = -x * sinY + z * cosY;
+
+            var cosX = Math.cos(rotX);
+            var sinX = Math.sin(rotX);
+            var y2 = y * cosX - z1 * sinX;
+            var z2 = y * sinX + z1 * cosX;
+
+            var fov = 660 * zoom;
+            var escala = fov / (fov + (RADIO_ESFERA - z2));
+
+            return {
+                x: width / 2 + x1 * escala,
+                y: height / 2 + y2 * escala,
+                z: z2,
+                escala: escala
+            };
+        }
+
+        function ajustarTamano() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        var arrastrando = false;
+        var prevX = 0;
+        var prevY = 0;
+
+        function renderizar() {
+            ctx.clearRect(0, 0, width, height);
+
+            if (!arrastrando) {
+                if (!iniciada) {
+                    targetRotY += 0.002;
+                }
+                rotY += (targetRotY - rotY) * 0.065;
+                rotX += (targetRotX - rotX) * 0.065;
+            }
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.035)';
+            ctx.lineWidth = 1;
+            for (var lat = -1.0; lat <= 1.0; lat += 0.5) {
+                ctx.beginPath();
+                for (var lon = -Math.PI; lon <= Math.PI; lon += 0.15) {
+                    var pLat = proyectar(lon, lat);
+                    if (lon === -Math.PI) ctx.moveTo(pLat.x, pLat.y);
+                    else ctx.lineTo(pLat.x, pLat.y);
+                }
+                ctx.stroke();
+            }
+
+            for (var eIdx = 0; eIdx < estrellasFondo.length; eIdx++) {
+                var e = estrellasFondo[eIdx];
+                e.fase += e.vel;
+                var parpadeo = 0.45 + 0.55 * ((Math.sin(e.fase) + 1) / 2);
+                var p = proyectar(e.lon, e.lat);
+                var profundidadAlpha = p.z > 0 ? 1 : 0.22;
+                var alpha = parpadeo * profundidadAlpha;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, e.r * p.escala * (0.85 + parpadeo * 0.3), 0, Math.PI * 2);
+                ctx.fillStyle = e.esCalida
+                    ? 'rgba(253, 230, 138, ' + alpha + ')'
+                    : 'rgba(255, 255, 255, ' + alpha + ')';
+                ctx.fill();
+            }
+
+            for (var mIdx = meteoritos.length - 1; mIdx >= 0; mIdx--) {
+                var m = meteoritos[mIdx];
+                m.x += m.vx;
+                m.y += m.vy;
+                m.vida -= m.decay;
+
+                if (m.vida <= 0) {
+                    meteoritos.splice(mIdx, 1);
+                    continue;
+                }
+
+                var magVel = Math.sqrt(m.vx * m.vx + m.vy * m.vy);
+                var colaX = m.x - (m.vx / magVel) * m.largo;
+                var colaY = m.y - (m.vy / magVel) * m.largo;
+
+                var gradM = ctx.createLinearGradient(m.x, m.y, colaX, colaY);
+                gradM.addColorStop(0, 'rgba(255, 255, 255, ' + (m.vida * 0.9) + ')');
+                gradM.addColorStop(0.3, 'rgba(186, 230, 253, ' + (m.vida * 0.45) + ')');
+                gradM.addColorStop(1, 'rgba(56, 189, 248, 0)');
+
+                ctx.beginPath();
+                ctx.moveTo(m.x, m.y);
+                ctx.lineTo(colaX, colaY);
+                ctx.strokeStyle = gradM;
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, 1.8, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, ' + m.vida + ')';
+                ctx.fill();
+            }
+
+            for (var cIdx = 0; cIdx < constelaciones.length; cIdx++) {
+                var c = constelaciones[cIdx];
+                var esActiva = iniciada && (cIdx === indiceActual);
+                if (c.especial && indiceActual < constelaciones.length - 1) continue;
+
+                var puntosProyectados = [];
+                var zSuma = 0;
+
+                for (var sIdx = 0; sIdx < c.estrellas.length; sIdx++) {
+                    var s = c.estrellas[sIdx];
+                    s.fase += s.velParpadeo;
+                    var twinkle = 0.65 + 0.35 * ((Math.sin(s.fase) + 1) / 2);
+                    var proj = proyectar(s.lon, s.lat);
+                    zSuma += proj.z;
+                    puntosProyectados.push({
+                        x: proj.x,
+                        y: proj.y,
+                        z: proj.z,
+                        escala: proj.escala,
+                        mag: s.mag,
+                        twinkle: twinkle
+                    });
+                }
+
+                var zPromedio = zSuma / puntosProyectados.length;
+                var visibleFrente = zPromedio > -40;
+                var alphaBase = visibleFrente ? (esActiva ? 0.98 : 0.32) : 0.08;
+
+                for (var lIdx = 0; lIdx < c.lineas.length; lIdx++) {
+                    var par = c.lineas[lIdx];
+                    var a = puntosProyectados[par[0]];
+                    var b = puntosProyectados[par[1]];
+                    var esLetraG = c.especial && par[0] >= 10;
+
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    if (c.especial) {
+                        ctx.strokeStyle = esLetraG
+                            ? 'rgba(253, 242, 248, ' + (alphaBase * 0.95) + ')'
+                            : 'rgba(244, 114, 182, ' + (alphaBase * 0.85) + ')';
+                        ctx.lineWidth = esLetraG ? 2.1 : 1.7;
+                    } else {
+                        ctx.strokeStyle = 'rgba(125, 211, 252, ' + (alphaBase * 0.7) + ')';
+                        ctx.lineWidth = esActiva ? 1.7 : 0.9;
+                    }
+                    ctx.stroke();
+                }
+
+                for (var pIdx = 0; pIdx < puntosProyectados.length; pIdx++) {
+                    var pStar = puntosProyectados[pIdx];
+                    var esLetraGEstrella = c.especial && pIdx >= 10;
+                    var radio = pStar.mag * pStar.escala * (esActiva ? 1.15 : 0.85) * (0.85 + pStar.twinkle * 0.25);
+                    var halo = radio * (esActiva ? 3.8 * pStar.twinkle : 2.1);
+
+                    var grad = ctx.createRadialGradient(pStar.x, pStar.y, 0.4, pStar.x, pStar.y, halo);
+                    if (c.especial) {
+                        if (esLetraGEstrella) {
+                            grad.addColorStop(0, 'rgba(255, 255, 255, ' + (alphaBase * pStar.twinkle) + ')');
+                            grad.addColorStop(0.5, 'rgba(249, 168, 212, ' + (alphaBase * 0.6) + ')');
+                            grad.addColorStop(1, 'rgba(244, 114, 182, 0)');
+                        } else {
+                            grad.addColorStop(0, 'rgba(249, 168, 212, ' + (alphaBase * pStar.twinkle) + ')');
+                            grad.addColorStop(1, 'rgba(244, 114, 182, 0)');
+                        }
+                    } else {
+                        grad.addColorStop(0, 'rgba(186, 230, 253, ' + (alphaBase * pStar.twinkle) + ')');
+                        grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(pStar.x, pStar.y, halo, 0, Math.PI * 2);
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(pStar.x, pStar.y, radio, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, ' + (alphaBase * pStar.twinkle) + ')';
+                    ctx.fill();
+                }
+
+                if (visibleFrente && iniciada) {
+                    var centroP = proyectar(c.centro.lon, c.centro.lat + (c.especial ? 0.35 : 0.17));
+                    ctx.font = esActiva ? '600 13px "Segoe UI", sans-serif' : '400 11px "Segoe UI", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = c.especial
+                        ? 'rgba(251, 207, 232, ' + alphaBase + ')'
+                        : 'rgba(226, 232, 240, ' + (alphaBase * 0.85) + ')';
+                    ctx.fillText(c.nombreCanvas, centroP.x, centroP.y);
+                }
+            }
+
+            requestAnimationFrame(renderizar);
+        }
+
+        function iniciarArrastre(x, y) {
+            arrastrando = true;
+            prevX = x;
+            prevY = y;
+        }
+
+        function moverArrastre(x, y) {
+            if (!arrastrando) return;
+            var dx = x - prevX;
+            var dy = y - prevY;
+            rotY += dx * 0.0065;
+            rotX += dy * 0.0065;
+            rotX = Math.max(-1.15, Math.min(1.15, rotX));
+            targetRotY = rotY;
+            targetRotX = rotX;
+            prevX = x;
+            prevY = y;
+        }
+
+        function terminarArrastre() {
+            arrastrando = false;
+        }
+
+        canvas.onmousedown = function(e) { iniciarArrastre(e.clientX, e.clientY); };
+        window.onmousemove = function(e) { moverArrastre(e.clientX, e.clientY); };
+        window.onmouseup = terminarArrastre;
+
+        canvas.addEventListener('touchstart', function(e) {
+            if (e.touches.length === 1) iniciarArrastre(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', function(e) {
+            if (e.touches.length === 1) moverArrastre(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', terminarArrastre);
+
+        canvas.addEventListener('wheel', function(e) {
+            e.preventDefault();
+            zoom -= e.deltaY * 0.0008;
+            zoom = Math.max(0.75, Math.min(1.6, zoom));
+        }, { passive: false });
+
+        window.onresize = ajustarTamano;
+
+        ajustarTamano();
+        crearMeteorito();
+        renderizar();
+    </script>
+</body>
+</html>
